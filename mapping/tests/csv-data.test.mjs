@@ -24,7 +24,7 @@ test("runtime authority plus inventories derives the complete workbench", async 
   const particleMetadata = await read("zvvnmod-utn57-particles.csv");
   const particles = particlePayloadFromCsv(particleMetadata, runtime.mappings);
   assert.match(particleMetadata.split("\n")[1], /^id,pattern,particleIndices$/);
-  assert.equal(mapping.mappings.length, 107);
+  assert.equal(mapping.mappings.length, 106);
   assert.equal(particles.mappings.length, 47);
   assert.equal(targets.length, 97);
   assert.deepEqual(
@@ -66,7 +66,7 @@ test("runtime authority plus inventories derives the complete workbench", async 
   );
 });
 
-test("AA final keeps positional candidates and the medial collapse relation", async () => {
+test("AA final keeps positional candidates without a medial collapse relation", async () => {
   const runtime = runtimeMappingFromCsv(await read("zvvnmod-utn57-map.csv"));
   const byId = new Map(runtime.mappings.map((row) => [row.id, row]));
   assert.deepEqual(byId.get("source:AA_FINA"), {
@@ -81,12 +81,7 @@ test("AA final keeps positional candidates and the medial collapse relation", as
     targets: ["Aa:fina"],
     note: "Position-resolved connected Aa final candidate.",
   });
-  assert.deepEqual(byId.get("context:A_MEDI_AA_FINA"), {
-    id: "context:A_MEDI_AA_FINA",
-    sources: ["A_MEDI", "AA_FINA"],
-    targets: ["Aa:fina"],
-    note: "A_MEDI and AA_FINA jointly represent a connected Aa final.",
-  });
+  assert.equal(byId.has("context:A_MEDI_AA_FINA"), false);
 });
 
 test("download CSV is the combined non-empty runtime relation artifact", async () => {
@@ -102,8 +97,8 @@ test("download CSV is the combined non-empty runtime relation artifact", async (
   const baseline = `sha256:${"a".repeat(64)}`;
   const csv = serializeRuntimeMappingCsv({ baseline, mapping, particleMappings });
   const runtime = runtimeMappingFromCsv(csv, { expectedBaseline: baseline });
-  assert.equal(runtime.mappings.length, 147);
-  assert.equal(runtime.mappings.filter((row) => !row.id.startsWith("particle:")).length, 100);
+  assert.equal(runtime.mappings.length, 146);
+  assert.equal(runtime.mappings.filter((row) => !row.id.startsWith("particle:")).length, 99);
   assert.equal(runtime.mappings.filter((row) => row.id.startsWith("particle:")).length, 47);
   assert.ok(runtime.mappings.every((row) => row.sources.length && row.targets.length));
   assert.equal(runtime.mappings.some((row) => row.id === "source:IR_FINA"), false);

@@ -103,7 +103,7 @@ class MappingDataTests(unittest.TestCase):
         self.assertEqual(mapping["schema"], "zvvnmod-utn57-map-v3")
         self.assertEqual(len(source_ids), 80)
         self.assertEqual(set(source_ids), set(expected_sources))
-        self.assertEqual(len(mapping["mappings"]), 107)
+        self.assertEqual(len(mapping["mappings"]), 106)
         self.assertEqual(sum(not entry["sources"] for entry in mapping["mappings"]), 6)
         self.assertEqual(sum(not entry["targets"] for entry in mapping["mappings"]), 1)
         self.assertTrue(all(entry["sources"] or entry["targets"] for entry in mapping["mappings"]))
@@ -142,13 +142,7 @@ class MappingDataTests(unittest.TestCase):
             (entries["target:Aa:fina"]["sources"], entries["target:Aa:fina"]["targets"]),
             ("", "Aa:fina"),
         )
-        self.assertEqual(
-            (
-                entries["context:A_MEDI_AA_FINA"]["sources"],
-                entries["context:A_MEDI_AA_FINA"]["targets"],
-            ),
-            ("A_MEDI AA_FINA", "Aa:fina"),
-        )
+        self.assertNotIn("context:A_MEDI_AA_FINA", entries)
 
     def test_generator_preserves_all_ten_published_chachlag_defaults(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -325,8 +319,8 @@ class MappingDataTests(unittest.TestCase):
         controller = (ROOT / "mapping/workbench.js").read_text()
         self.assertLess(page.index('id="utn57"'), page.index('id="zvvnmod"'))
         self.assertLess(page.index('id="zvvnmod"'), page.index('id="mapping-workbench"'))
-        self.assertIn('src="workbench.js?v=11"', page)
-        self.assertIn('from "./csv-data.mjs?v=4"', controller)
+        self.assertIn('src="workbench.js?v=12"', page)
+        self.assertIn('from "./csv-data.mjs?v=5"', controller)
         self.assertIn('src="particle-mappings.js?v=6"', page)
         self.assertNotIn("zvvnmod-utn57-main.csv", controller)
         self.assertIn('const MAPPING_DATA_URL = "data/zvvnmod-utn57-map.csv";', controller)
@@ -507,14 +501,6 @@ class MappingDataTests(unittest.TestCase):
             row for row in changed_candidate["mappings"] if row["id"] == "target:Aa:fina"
         )["targets"] = ["Aa:isol"]
         mutations.append((changed_candidate, "reviewed AA_FINA positional candidate identities differ"))
-
-        changed_context = self.load_mapping()
-        next(
-            row
-            for row in changed_context["mappings"]
-            if row["id"] == "context:A_MEDI_AA_FINA"
-        )["targets"] = ["Aa:isol"]
-        mutations.append((changed_context, "reviewed A_MEDI AA_FINA relation differs"))
 
         for payload, message in mutations:
             result = self.run_verifier_with(payload)

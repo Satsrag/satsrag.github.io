@@ -81,6 +81,10 @@ test("longest matching returns only all equal-longest mapping alternatives", () 
     longestSourceMatches(fixture.mappings, ["A_FINA", "AA_FINA"]).map((row) => row.id),
     ["source:A_FINA"],
   );
+  assert.deepEqual(
+    longestSourceMatches(fixture.mappings, ["A_MEDI", "AA_FINA"]).map((row) => row.id),
+    ["source:A_MEDI"],
+  );
 
   const iIsol = longestSourceMatches(fixture.mappings, ["I_ISOL", "AA_FINA"]);
   assert.deepEqual(iIsol.map((row) => row.id), ["chachlag:I_ISOL_AA_FINA"]);
